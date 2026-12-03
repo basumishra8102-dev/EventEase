@@ -1,0 +1,60 @@
+
+@page "/"
+@inject EventService EventService
+
+<PageTitle>Home - EventEase</PageTitle>
+
+<div class="container py-5">
+
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold">
+            Welcome to EventEase
+        </h1>
+
+        <p class="lead">
+            Discover, register and manage events easily.
+        </p>
+
+        <a href="/events" class="btn btn-primary btn-lg">
+            Explore Events
+        </a>
+    </div>
+
+    <div class="row text-center g-3">
+
+        <div class="col-md-4">
+            <div class="card p-4 shadow-sm">
+                <h2>@EventService.Events.Count</h2>
+                <p>Total Events</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-4 shadow-sm">
+                <h2>@EventService.Attendees.Count</h2>
+                <p>Total Registrations</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-4 shadow-sm">
+                <h2>@EventService.Attendees.Count(a => a.IsPresent)</h2>
+                <p>Present Attendees</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mt-5 text-center">
+        <h3>Manage Your Events</h3>
+
+        <a href="/registration" class="btn btn-success m-2">
+            Register Now
+        </a>
+
+        <a href="/attendance" class="btn btn-dark m-2">
+            Attendance Tracker
+        </a>
+    </div>
+
+</div>
