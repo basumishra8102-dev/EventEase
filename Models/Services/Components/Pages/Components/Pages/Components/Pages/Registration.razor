@@ -1,0 +1,142 @@
+
+@page "/registration"
+@using System.ComponentModel.DataAnnotations
+@inject EventService EventService
+
+<PageTitle>Registration - EventEase</PageTitle>
+
+<div class="container py-5">
+
+    <div class="card shadow p-4 mx-auto"
+         style="max-width:600px">
+
+        <h2 class="text-center mb-4">
+            Event Registration
+        </h2>
+
+        @if (!string.IsNullOrEmpty(Message))
+        {
+            <div class="alert @MessageClass">
+                @Message
+            </div>
+        }
+
+        <EditForm Model="registration"
+                  OnValidSubmit="SubmitRegistration">
+
+            <DataAnnotationsValidator />
+
+            <ValidationSummary />
+
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+
+                <InputText class="form-control"
+                           @bind-Value="registration.Name" />
+
+                <ValidationMessage For="@(() => registration.Name)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email Address</label>
+
+                <InputText class="form-control"
+                           @bind-Value="registration.Email" />
+
+                <ValidationMessage For="@(() => registration.Email)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Select Event</label>
+
+                <InputSelect class="form-select"
+                             @bind-Value="registration.EventId">
+
+                    <option value="0">Select an event</option>
+
+                    @foreach (var item in EventService.Events)
+                    {
+                        <option value="@item.Id">
+                            @item.Name
+                        </option>
+                    }
+
+                </InputSelect>
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary w-100">
+                Register Now
+            </button>
+
+        </EditForm>
+
+        <a href="/events" class="btn btn-outline-secondary mt-3">
+            Back to Events
+        </a>
+
+    </div>
+
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "eventId")]
+    public int? SelectedEventId { get; set; }
+
+    private RegistrationModel registration = new();
+
+    private string Message = "";
+    private string MessageClass = "alert-info";
+
+    protected override void OnParametersSet()
+    {
+        if (SelectedEventId.HasValue &&
+            EventService.Events.Any(e => e.Id == SelectedEventId.Value))
+        {
+            registration.EventId = SelectedEventId.Value;
+        }
+    }
+
+    private void SubmitRegistration()
+    {
+        if (registration.EventId <= 0)
+        {
+            Message = "Please select a valid event.";
+            MessageClass = "alert-danger";
+            return;
+        }
+
+        bool success = EventService.RegisterAttendee(
+            registration.Name,
+            registration.Email,
+            registration.EventId
+        );
+
+        if (success)
+        {
+            Message = "Registration successful! Welcome to EventEase.";
+            MessageClass = "alert-success";
+
+            registration = new RegistrationModel();
+        }
+        else
+        {
+            Message = "Registration failed. Check event availability or duplicate registration.";
+            MessageClass = "alert-danger";
+        }
+    }
+
+    public class RegistrationModel
+    {
+        [Required(ErrorMessage = "Name is required.")]
+        [StringLength(60, MinimumLength = 2)]
+        public string Name { get; set; } = "";
+
+        [Required(ErrorMessage = "Email is required.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email.")]
+        public string Email { get; set; } = "";
+
+        [Range(1, int.MaxValue, ErrorMessage = "Please select an event.")]
+        public int EventId { get; set; }
+    }
+}
