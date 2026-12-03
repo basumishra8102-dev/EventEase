@@ -1,0 +1,38 @@
+
+@page "/events"
+@inject EventService EventService
+@inject NavigationManager Navigation
+
+<PageTitle>Events - EventEase</PageTitle>
+
+<div class="container py-5">
+
+    <h1 class="mb-4">Available Events</h1>
+
+    <div class="row g-4">
+
+        @foreach (var item in EventService.Events)
+        {
+            <div class="col-md-6 col-lg-4" @key="item.Id">
+
+                <EventCard Event="item"
+                           EventChanged="@(updated => EventService.UpdateEvent(updated))"
+                           OnRegister="GoToRegistration" />
+
+            </div>
+        }
+
+    </div>
+
+    <a href="/" class="btn btn-secondary mt-4">
+        Back to Home
+    </a>
+
+</div>
+
+@code {
+    private void GoToRegistration(int eventId)
+    {
+        Navigation.NavigateTo($"/registration?eventId={eventId}");
+    }
+}
