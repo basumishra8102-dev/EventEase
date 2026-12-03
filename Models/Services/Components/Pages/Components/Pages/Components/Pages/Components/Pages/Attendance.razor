@@ -1,0 +1,115 @@
+
+@page "/attendance"
+@inject EventService EventService
+
+<PageTitle>Attendance - EventEase</PageTitle>
+
+<div class="container py-5">
+
+    <h1 class="mb-4">Attendance Tracker</h1>
+
+    <div class="row mb-4 g-3">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h3>@EventService.Attendees.Count</h3>
+                <p>Total Registered</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h3>@EventService.Attendees.Count(a => a.IsPresent)</h3>
+                <p>Present</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h3>@EventService.Attendees.Count(a => !a.IsPresent)</h3>
+                <p>Absent</p>
+            </div>
+        </div>
+
+    </div>
+
+    @if (!EventService.Attendees.Any())
+    {
+        <div class="alert alert-info">
+            No attendees registered yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Event</th>
+                        <th>Attendance</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var attendee in EventService.Attendees)
+                    {
+                        var eventName = EventService.Events
+                            .FirstOrDefault(e => e.Id == attendee.EventId)?.Name
+                            ?? "Unknown Event";
+
+                        <tr @key="attendee.Id">
+
+                            <td>@attendee.Name</td>
+
+                            <td>@attendee.Email</td>
+
+                            <td>@eventName</td>
+
+                            <td>
+                                @if (attendee.IsPresent)
+                                {
+                                    <span class="badge bg-success">
+                                        Present
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">
+                                        Absent
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                <button class="btn btn-sm btn-primary"
+                                        @onclick="() => MarkAttendance(attendee.Id)">
+                                    Toggle Attendance
+                                </button>
+                            </td>
+
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+    <a href="/" class="btn btn-secondary mt-3">
+        Back to Home
+    </a>
+
+</div>
+
+@code {
+    private void MarkAttendance(int attendeeId)
+    {
+        EventService.ToggleAttendance(attendeeId);
+    }
+}
