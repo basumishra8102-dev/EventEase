@@ -1,0 +1,74 @@
+
+@using EventEase.Models
+
+<div class="card shadow-sm h-100">
+    <div class="card-body">
+        <h4 class="card-title">@Event.Name</h4>
+
+        <p class="text-muted">
+            @Event.Date.ToString("dd MMM yyyy")
+        </p>
+
+        <p><strong>Location:</strong> @Event.Location</p>
+        <p>@Event.Description</p>
+        <p><strong>Available Seats:</strong> @Event.AvailableSeats</p>
+
+        <div class="mb-3">
+            <label class="form-label">Edit Event Name</label>
+            <input class="form-control"
+                   @bind="editedName"
+                   @bind:event="oninput" />
+        </div>
+
+        <button class="btn btn-primary" @onclick="SaveEvent">
+            Save Changes
+        </button>
+
+        <button class="btn btn-outline-success ms-2"
+                @onclick="Register">
+            Register
+        </button>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public Event Event { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<Event> EventChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnRegister { get; set; }
+
+    private string editedName = "";
+
+    protected override void OnParametersSet()
+    {
+        editedName = Event.Name;
+    }
+
+    private async Task SaveEvent()
+    {
+        var updatedEvent = new Event
+        {
+            Id = Event.Id,
+            Name = editedName.Trim(),
+            Date = Event.Date,
+            Location = Event.Location,
+            Description = Event.Description,
+            Capacity = Event.Capacity,
+            RegisteredCount = Event.RegisteredCount
+        };
+
+        if (!string.IsNullOrWhiteSpace(updatedEvent.Name))
+        {
+            await EventChanged.InvokeAsync(updatedEvent);
+        }
+    }
+
+    private async Task Register()
+    {
+        await OnRegister.InvokeAsync(Event.Id);
+    }
+}
